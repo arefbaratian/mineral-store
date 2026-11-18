@@ -1,50 +1,32 @@
 
 package com.aref.mineral_store.product;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/products")
 public class ProductController {
 
-    private final List<Product> products = new ArrayList<>();
+    private final ProductRepository productRepository;
 
-    public ProductController() {
-        Product quartz = new Product();
-        quartz.setId(1L);
-        quartz.setName("Quartz Crystal");
-        quartz.setPrice(new BigDecimal("45.00"));
-        quartz.setCategory(ProductCategory.MINERAL);
-        quartz.setDescription("Natural quartz crystal specimen");
+    public ProductController(ProductRepository productRepository) {
+        this.productRepository = productRepository;
+    }
 
-        Product sapphire = new Product();
-        sapphire.setId(2L);
-        sapphire.setName("Blue Sapphire");
-        sapphire.setPrice(new BigDecimal("350.00"));
-        sapphire.setCategory(ProductCategory.GEMSTONE);
-        sapphire.setDescription("Natural blue sapphire gemstone");
+    @PostMapping
+    public ResponseEntity<Product> createProduct(@RequestBody Product product) {
+        Product savedProduct = productRepository.save(product);
 
-        Product ring = new Product();
-        ring.setId(3L);
-        ring.setName("Silver Sapphire Ring");
-        ring.setPrice(new BigDecimal("220.00"));
-        ring.setCategory(ProductCategory.JEWELRY);
-        ring.setDescription("Handcrafted silver ring with sapphire");
-
-        products.add(quartz);
-        products.add(sapphire);
-        products.add(ring);
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedProduct);
     }
 
     @GetMapping
     public List<Product> getAllProducts() {
-        return products;
+        return productRepository.findAll();
     }
 
     @GetMapping("/1")
