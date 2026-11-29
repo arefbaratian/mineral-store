@@ -1,6 +1,7 @@
 
 package com.aref.mineral_store.storage;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -13,10 +14,15 @@ import java.util.UUID;
 @Service
 public class LocalImageStorageService implements ImageStorageService {
 
-    private final Path storageLocation =
-            Paths.get("/home/aref/arefserver/stone-pictures")
-                    .toAbsolutePath()
-                    .normalize();
+    private final Path storageLocation;
+
+    public LocalImageStorageService(
+            @Value("${app.storage.location}") String storageLocation) {
+
+        this.storageLocation = Paths.get(storageLocation)
+                .toAbsolutePath()
+                .normalize();
+    }
 
     @Override
     public String store(MultipartFile file) throws IOException {
