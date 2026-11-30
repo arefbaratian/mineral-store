@@ -1,5 +1,7 @@
-package com.aref.mineral_store.product;
+package com.aref.mineral_store.product.image;
 
+import com.aref.mineral_store.product.Product;
+import com.aref.mineral_store.product.ProductRepository;
 import com.aref.mineral_store.storage.ImageStorageService;
 
 import org.springframework.stereotype.Service;

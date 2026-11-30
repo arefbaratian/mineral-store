@@ -1,5 +1,6 @@
-package com.aref.mineral_store.product;
+package com.aref.mineral_store.product.image;
 
+import com.aref.mineral_store.product.Product;
 import jakarta.persistence.*;
 
 @Entity

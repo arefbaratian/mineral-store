@@ -1,4 +1,4 @@
-package com.aref.mineral_store.product;
+package com.aref.mineral_store.product.image;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
