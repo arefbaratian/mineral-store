@@ -5,8 +5,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import java.math.BigDecimal;
-
 import java.util.List;
 import java.util.Map;
 
@@ -14,112 +12,72 @@ import java.util.Map;
 @RequestMapping("/api/products")
 public class ProductController {
 
-    private final ProductRepository productRepository;
+    private final ProductService productService;
 
-    public ProductController(ProductRepository productRepository) {
-        this.productRepository = productRepository;
+    public ProductController(ProductService productService) {
+        this.productService = productService;
     }
 
+    // CREATE
     @PostMapping
-    public ResponseEntity<Product> createProduct(@RequestBody Product product) {
-        Product savedProduct = productRepository.save(product);
+    public ResponseEntity<Product> createProduct(
+            @RequestBody Product product) {
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedProduct);
+        Product savedProduct = productService.createProduct(product);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(savedProduct);
     }
 
+    // READ ALL
     @GetMapping
     public List<Product> getAllProducts() {
-        return productRepository.findAll();
+        return productService.getAllProducts();
     }
 
-    @GetMapping("/aref")
-    public String getName() {
-        return "AREF";
-    }
-
+    // READ BY ID
     @GetMapping("/{id}")
-    public ResponseEntity<Product> getProductById(@PathVariable Long id) {
+    public ResponseEntity<Product> getProductById(
+            @PathVariable Long id) {
 
-        return productRepository.findById(id)
+        return productService.getProductById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    // UPDATE
     @PutMapping("/{id}")
     public ResponseEntity<Product> updateProduct(
             @PathVariable Long id,
             @RequestBody Product updatedProduct) {
 
-        return productRepository.findById(id)
-                .map(existingProduct -> {
-                    existingProduct.setName(updatedProduct.getName());
-                    existingProduct.setPrice(updatedProduct.getPrice());
-                    existingProduct.setCategory(updatedProduct.getCategory());
-                    existingProduct.setDescription(updatedProduct.getDescription());
-                    existingProduct.setActive(updatedProduct.isActive());
-
-                    Product savedProduct = productRepository.save(existingProduct);
-
-                    return ResponseEntity.ok(savedProduct);
-                })
+        return productService.updateProduct(id, updatedProduct)
+                .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    // PATCH
     @PatchMapping("/{id}")
     public ResponseEntity<Product> patchProduct(
             @PathVariable Long id,
             @RequestBody Map<String, Object> updates) {
 
-        return productRepository.findById(id)
-                .map(existingProduct -> {
-
-                    if (updates.containsKey("name")) {
-                        existingProduct.setName((String) updates.get("name"));
-                    }
-
-                    if (updates.containsKey("price")) {
-                        existingProduct.setPrice(
-                                new BigDecimal(updates.get("price").toString())
-                        );
-                    }
-
-                    if (updates.containsKey("category")) {
-                        existingProduct.setCategory(
-                                ProductCategory.valueOf(
-                                        (String) updates.get("category")
-                                )
-                        );
-                    }
-
-                    if (updates.containsKey("description")) {
-                        existingProduct.setDescription(
-                                (String) updates.get("description")
-                        );
-                    }
-
-                    if (updates.containsKey("active")) {
-                        existingProduct.setActive(
-                                (Boolean) updates.get("active")
-                        );
-                    }
-
-                    Product savedProduct = productRepository.save(existingProduct);
-
-                    return ResponseEntity.ok(savedProduct);
-                })
+        return productService.patchProduct(id, updates)
+                .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    // DELETE
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteProduct(
+            @PathVariable Long id) {
 
-        if (!productRepository.existsById(id)) {
+        boolean deleted = productService.deleteProduct(id);
+
+        if (!deleted) {
             return ResponseEntity.notFound().build();
         }
-
-        productRepository.deleteById(id);
 
         return ResponseEntity.noContent().build();
     }
 }
-
