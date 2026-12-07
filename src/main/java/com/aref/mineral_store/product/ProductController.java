@@ -1,6 +1,7 @@
 
 package com.aref.mineral_store.product;
 
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,7 +22,7 @@ public class ProductController {
     // CREATE
     @PostMapping
     public ResponseEntity<Product> createProduct(
-            @RequestBody Product product) {
+            @Valid @RequestBody Product product) {
 
         Product savedProduct = productService.createProduct(product);
 
@@ -49,7 +50,7 @@ public class ProductController {
     @PutMapping("/{id}")
     public ResponseEntity<Product> updateProduct(
             @PathVariable Long id,
-            @RequestBody Product updatedProduct) {
+            @Valid @RequestBody Product updatedProduct) {
 
         return productService.updateProduct(id, updatedProduct)
                 .map(ResponseEntity::ok)

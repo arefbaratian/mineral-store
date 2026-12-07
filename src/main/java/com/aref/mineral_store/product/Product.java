@@ -3,6 +3,12 @@ package com.aref.mineral_store.product;
 import java.math.BigDecimal;
 import jakarta.persistence.*;
 
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
 @Entity
 @Table(name = "products")
 public class Product {
@@ -11,12 +17,19 @@ public class Product {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Product name is required")
+    @Size(max = 150, message = "Product name must not exceed 150 characters")
     @Column(nullable = false, length = 150)
     private String name;
 
+    @NotNull(message = "Product price is required")
+    @DecimalMin(value = "0.01", message = "Product price must be greater than zero")
+    @Digits(integer = 10, fraction = 2,
+            message = "Product price must have at most 10 integer digits and 2 decimal places")
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal price;
 
+    @NotNull(message = "Product category is required")
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ProductCategory category;
