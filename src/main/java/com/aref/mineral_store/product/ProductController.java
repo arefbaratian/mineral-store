@@ -2,12 +2,15 @@
 package com.aref.mineral_store.product;
 
 import jakarta.validation.Valid;
+
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.util.List;
 import java.util.Map;
+
+import com.aref.mineral_store.product.dto.*;
 
 @RestController
 @RequestMapping("/api/products")
@@ -21,24 +24,25 @@ public class ProductController {
 
     // CREATE
     @PostMapping
-    public ResponseEntity<Product> createProduct(
-            @Valid @RequestBody Product product) {
+    public ResponseEntity<ProductResponse> createProduct(
+            @Valid @RequestBody ProductRequest request) {
 
-        Product savedProduct = productService.createProduct(product);
+        ProductResponse createdProduct =
+                productService.createProduct(request);
 
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(savedProduct);
+                .body(createdProduct);
     }
 
     // READ ALL
     @GetMapping
-    public List<Product> getAllProducts() {
+    public List<ProductResponse> getAllProducts() {
         return productService.getAllProducts();
     }
 
     // READ BY ID
     @GetMapping("/{id}")
-    public ResponseEntity<Product> getProductById(
+    public ResponseEntity<ProductResponse> getProductById(
             @PathVariable Long id) {
 
         return productService.getProductById(id)
@@ -48,22 +52,22 @@ public class ProductController {
 
     // UPDATE
     @PutMapping("/{id}")
-    public ResponseEntity<Product> updateProduct(
+    public ResponseEntity<ProductResponse> updateProduct(
             @PathVariable Long id,
-            @Valid @RequestBody Product updatedProduct) {
+            @Valid @RequestBody ProductUpdateRequest request) {
 
-        return productService.updateProduct(id, updatedProduct)
+        return productService.updateProduct(id, request)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     // PATCH
     @PatchMapping("/{id}")
-    public ResponseEntity<Product> patchProduct(
+    public ResponseEntity<ProductResponse> patchProduct(
             @PathVariable Long id,
-            @RequestBody Map<String, Object> updates) {
+            @Valid @RequestBody ProductPatchRequest request) {
 
-        return productService.patchProduct(id, updates)
+        return productService.patchProduct(id, request)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }

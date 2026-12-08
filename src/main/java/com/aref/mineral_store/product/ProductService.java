@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import com.aref.mineral_store.product.dto.*;
+
 @Service
 public class ProductService {
 
@@ -20,82 +22,105 @@ public class ProductService {
 
     // CREATE
     @Transactional
-    public Product createProduct(Product product) {
-        return productRepository.save(product);
+    public ProductResponse createProduct(ProductRequest request) {
+
+        Product product = new Product(
+                null,
+                request.name(),
+                request.price(),
+                request.category(),
+                request.description(),
+                request.active() == null || request.active()
+        );
+
+        Product savedProduct = productRepository.save(product);
+
+        return toProductResponse(savedProduct);
+    }
+
+    private ProductResponse toProductResponse(Product product) {
+
+        return new ProductResponse(
+                product.getId(),
+                product.getName(),
+                product.getPrice(),
+                product.getCategory(),
+                product.getDescription(),
+                product.isActive()
+        );
     }
 
     // READ ALL
     @Transactional(readOnly = true)
-    public List<Product> getAllProducts() {
-        return productRepository.findAll();
+    public List<ProductResponse> getAllProducts() {
+        return productRepository.findAll()
+                .stream()
+                .map(this::toProductResponse)
+                .toList();
     }
 
     // READ BY ID
     @Transactional(readOnly = true)
-    public Optional<Product> getProductById(Long id) {
-        return productRepository.findById(id);
+    public Optional<ProductResponse> getProductById(Long id) {
+        return productRepository.findById(id)
+                .map(this::toProductResponse);
     }
 
     // UPDATE
     @Transactional
-    public Optional<Product> updateProduct(
+    public Optional<ProductResponse> updateProduct(
             Long id,
-            Product updatedProduct) {
+            ProductUpdateRequest request) {
 
         return productRepository.findById(id)
                 .map(existingProduct -> {
 
-                    existingProduct.setName(updatedProduct.getName());
-                    existingProduct.setPrice(updatedProduct.getPrice());
-                    existingProduct.setCategory(updatedProduct.getCategory());
-                    existingProduct.setDescription(updatedProduct.getDescription());
-                    existingProduct.setActive(updatedProduct.isActive());
+                    existingProduct.setName(request.name());
+                    existingProduct.setPrice(request.price());
+                    existingProduct.setCategory(request.category());
+                    existingProduct.setDescription(request.description());
+                    existingProduct.setActive(request.active());
 
-                    return productRepository.save(existingProduct);
+                    Product savedProduct =
+                            productRepository.save(existingProduct);
+
+                    return toProductResponse(savedProduct);
                 });
     }
 
     // PATCH
     @Transactional
-    public Optional<Product> patchProduct(
+    public Optional<ProductResponse> patchProduct(
             Long id,
-            Map<String, Object> updates) {
+            ProductPatchRequest request) {
 
         return productRepository.findById(id)
                 .map(existingProduct -> {
 
-                    if (updates.containsKey("name")) {
-                        existingProduct.setName(
-                                (String) updates.get("name"));
+                    if (request.name() != null) {
+                        existingProduct.setName(request.name());
                     }
 
-                    if (updates.containsKey("price")) {
-                        existingProduct.setPrice(
-                                new BigDecimal(
-                                        updates.get("price").toString()
-                                )
-                        );
+                    if (request.price() != null) {
+                        existingProduct.setPrice(request.price());
                     }
 
-                    if (updates.containsKey("category")) {
-                        existingProduct.setCategory(
-                                ProductCategory.valueOf(
-                                        (String) updates.get("category")
-                                )
-                        );
+                    if (request.category() != null) {
+                        existingProduct.setCategory(request.category());
                     }
 
-                    if (updates.containsKey("description")) {
-                        existingProduct.setDescription(
-                                (String) updates.get("description"));
+                    if (request.description() != null) {
+                        existingProduct.setDescription(request.description());
                     }
 
-                    if (updates.containsKey("active")) {
-                        existingProduct.setActive(
-                                (Boolean) updates.get("active"));
+                    if (request.active() != null) {
+                        existingProduct.setActive(request.active());
                     }
 
-                    return productRepository.save(existingProduct);
+                    Product savedProduct =
+                            productRepository.save(existingProduct);
+
+                    return toProductResponse(savedProduct);
                 });
     }
 
