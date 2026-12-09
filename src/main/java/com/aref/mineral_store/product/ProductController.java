@@ -45,9 +45,9 @@ public class ProductController {
     public ResponseEntity<ProductResponse> getProductById(
             @PathVariable Long id) {
 
-        return productService.getProductById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(
+                productService.getProductById(id)
+        );
     }
 
     // UPDATE
@@ -56,9 +56,9 @@ public class ProductController {
             @PathVariable Long id,
             @Valid @RequestBody ProductUpdateRequest request) {
 
-        return productService.updateProduct(id, request)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(
+                productService.updateProduct(id, request)
+        );
     }
 
     // PATCH
@@ -67,21 +67,16 @@ public class ProductController {
             @PathVariable Long id,
             @Valid @RequestBody ProductPatchRequest request) {
 
-        return productService.patchProduct(id, request)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(
+                productService.patchProduct(id, request)
+        );
     }
 
     // DELETE
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProduct(
-            @PathVariable Long id) {
+    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
 
-        boolean deleted = productService.deleteProduct(id);
-
-        if (!deleted) {
-            return ResponseEntity.notFound().build();
-        }
+        productService.deleteProduct(id);
 
         return ResponseEntity.noContent().build();
     }

@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import com.aref.mineral_store.product.dto.*;
+import com.aref.mineral_store.common.exception.ResourceNotFoundException;
 
 @Service
 public class ProductService {
@@ -61,79 +62,91 @@ public class ProductService {
 
     // READ BY ID
     @Transactional(readOnly = true)
-    public Optional<ProductResponse> getProductById(Long id) {
-        return productRepository.findById(id)
-                .map(this::toProductResponse);
+    public ProductResponse getProductById(Long id) {
+
+        Product product = productRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Product with ID " + id + " was not found"
+                        )
+                );
+
+        return toProductResponse(product);
     }
 
     // UPDATE
     @Transactional
-    public Optional<ProductResponse> updateProduct(
+    public ProductResponse updateProduct(
             Long id,
             ProductUpdateRequest request) {
 
-        return productRepository.findById(id)
-                .map(existingProduct -> {
+        Product existingProduct = productRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Product with ID " + id + " was not found"
+                        )
+                );
 
-                    existingProduct.setName(request.name());
-                    existingProduct.setPrice(request.price());
-                    existingProduct.setCategory(request.category());
-                    existingProduct.setDescription(request.description());
-                    existingProduct.setActive(request.active());
+        existingProduct.setName(request.name());
+        existingProduct.setPrice(request.price());
+        existingProduct.setCategory(request.category());
+        existingProduct.setDescription(request.description());
+        existingProduct.setActive(request.active());
 
-                    Product savedProduct =
-                            productRepository.save(existingProduct);
+        Product savedProduct = productRepository.save(existingProduct);
 
-                    return toProductResponse(savedProduct);
-                });
+        return toProductResponse(savedProduct);
     }
 
     // PATCH
     @Transactional
-    public Optional<ProductResponse> patchProduct(
+    public ProductResponse patchProduct(
             Long id,
             ProductPatchRequest request) {
 
-        return productRepository.findById(id)
-                .map(existingProduct -> {
+        Product existingProduct = productRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Product with ID " + id + " was not found"
+                        )
+                );
 
-                    if (request.name() != null) {
-                        existingProduct.setName(request.name());
-                    }
+        if (request.name() != null) {
+            existingProduct.setName(request.name());
+        }
 
-                    if (request.price() != null) {
-                        existingProduct.setPrice(request.price());
-                    }
+        if (request.price() != null) {
+            existingProduct.setPrice(request.price());
+        }
 
-                    if (request.category() != null) {
-                        existingProduct.setCategory(request.category());
-                    }
+        if (request.category() != null) {
+            existingProduct.setCategory(request.category());
+        }
 
-                    if (request.description() != null) {
-                        existingProduct.setDescription(request.description());
-                    }
+        if (request.description() != null) {
+            existingProduct.setDescription(request.description());
+        }
 
-                    if (request.active() != null) {
-                        existingProduct.setActive(request.active());
-                    }
+        if (request.active() != null) {
+            existingProduct.setActive(request.active());
+        }
 
-                    Product savedProduct =
-                            productRepository.save(existingProduct);
+        Product savedProduct = productRepository.save(existingProduct);
 
-                    return toProductResponse(savedProduct);
-                });
+        return toProductResponse(savedProduct);
     }
 
     // DELETE
     @Transactional
-    public boolean deleteProduct(Long id) {
+    public void deleteProduct(Long id) {
 
-        if (!productRepository.existsById(id)) {
-            return false;
-        }
+        Product product = productRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Product with ID " + id + " was not found"
+                        )
+                );
 
-        productRepository.deleteById(id);
-
-        return true;
+        productRepository.delete(product);
     }
 }
