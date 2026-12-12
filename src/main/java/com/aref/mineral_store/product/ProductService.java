@@ -17,6 +17,15 @@ public class ProductService {
 
     private final ProductRepository productRepository;
 
+    private Product findProductOrThrow(Long id) {
+        return productRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Product with ID " + id + " was not found"
+                        )
+                );
+    }
+
     public ProductService(ProductRepository productRepository) {
         this.productRepository = productRepository;
     }
@@ -64,12 +73,7 @@ public class ProductService {
     @Transactional(readOnly = true)
     public ProductResponse getProductById(Long id) {
 
-        Product product = productRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Product with ID " + id + " was not found"
-                        )
-                );
+        Product product = findProductOrThrow(id);
 
         return toProductResponse(product);
     }
@@ -80,12 +84,7 @@ public class ProductService {
             Long id,
             ProductUpdateRequest request) {
 
-        Product existingProduct = productRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Product with ID " + id + " was not found"
-                        )
-                );
+        Product existingProduct = findProductOrThrow(id);
 
         existingProduct.setName(request.name());
         existingProduct.setPrice(request.price());
@@ -104,12 +103,7 @@ public class ProductService {
             Long id,
             ProductPatchRequest request) {
 
-        Product existingProduct = productRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Product with ID " + id + " was not found"
-                        )
-                );
+        Product existingProduct = findProductOrThrow(id);
 
         if (request.name() != null) {
             existingProduct.setName(request.name());
@@ -140,12 +134,7 @@ public class ProductService {
     @Transactional
     public void deleteProduct(Long id) {
 
-        Product product = productRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Product with ID " + id + " was not found"
-                        )
-                );
+        Product product = findProductOrThrow(id);
 
         productRepository.delete(product);
     }
