@@ -1,5 +1,10 @@
 package com.aref.mineral_store.product;
 
+import com.aref.mineral_store.product.image.ProductImage;
+
+import java.util.ArrayList;
+import java.util.List;
+
 import java.math.BigDecimal;
 import jakarta.persistence.*;
 
@@ -39,6 +44,14 @@ public class Product {
 
     @Column(nullable = false)
     private boolean active = true;
+
+    @OneToMany(
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    @JoinColumn(name = "product_id", nullable = false)
+    @OrderBy("displayOrder ASC")
+    private List<ProductImage> images = new ArrayList<>();
 
 
     // No-argument constructor
@@ -121,5 +134,17 @@ public class Product {
     public void setActive(boolean active) {
 
         this.active = active;
+    }
+
+    public List<ProductImage> getImages() {
+        return images;
+    }
+
+    public void addImage(ProductImage image) {
+        images.add(image);
+    }
+
+    public void removeImage(ProductImage image) {
+        images.remove(image);
     }
 }

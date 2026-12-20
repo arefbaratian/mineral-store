@@ -1,6 +1,7 @@
 
 package com.aref.mineral_store.product;
 
+import com.aref.mineral_store.product.image.ProductImage;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,10 +13,23 @@ import java.util.Optional;
 import com.aref.mineral_store.product.dto.*;
 import com.aref.mineral_store.common.exception.ResourceNotFoundException;
 
+import com.aref.mineral_store.product.image.ProductImageStorageService;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
+import java.io.IOException;
+import java.util.ArrayList;
+
 @Service
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final ProductImageStorageService storageService;
+
+    private static final Logger log = LoggerFactory.getLogger(ProductService.class);
 
     private Product findProductOrThrow(Long id) {
         return productRepository.findById(id)
@@ -26,8 +40,12 @@ public class ProductService {
                 );
     }
 
-    public ProductService(ProductRepository productRepository) {
+    public ProductService(
+            ProductRepository productRepository,
+            ProductImageStorageService storageService
+    ) {
         this.productRepository = productRepository;
+        this.storageService = storageService;
     }
 
     // CREATE
@@ -134,8 +152,42 @@ public class ProductService {
     @Transactional
     public void deleteProduct(Long id) {
 
+        // 1. Find the product.
         Product product = findProductOrThrow(id);
 
+        // 2. Collect all associated image storage keys.
+        List<String> storageKeys = product.getImages()
+                .stream()
+                .map(ProductImage::getStorageKey)
+                .toList();
+
+        // 3. Delete the product and its associated image records.
         productRepository.delete(product);
+
+        // 4. Delete physical files only after successful DB commit.
+        if (!storageKeys.isEmpty()) {
+
+            TransactionSynchronizationManager.registerSynchronization(
+                    new TransactionSynchronization() {
+
+                        @Override
+                        public void afterCommit() {
+
+                            for (String storageKey : storageKeys) {
+                                try {
+                                    storageService.delete(storageKey);
+
+                                } catch (IOException exception) {
+                                    log.error(
+                                            "Could not delete image file with storage key: {}",
+                                            storageKey,
+                                            exception
+                                    );
+                                }
+                            }
+                        }
+                    }
+            );
+        }
     }
 }
