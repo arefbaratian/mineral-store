@@ -13,6 +13,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -25,7 +26,7 @@ public class GlobalExceptionHandler {
     private static final Logger logger =
             LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    // VALIDATION ERRORS
+    // VALIDATION ERRORS 400
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleValidationErrors(
             MethodArgumentNotValidException ex,
@@ -48,7 +49,37 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // MALFORMED JSON / INVALID REQUEST BODY
+    // IMAGE VALIDATION ERRORS 400
+    @ExceptionHandler(ImageValidationException.class)
+    public ResponseEntity<ApiErrorResponse> handleImageValidation(
+            ImageValidationException ex,
+            HttpServletRequest request) {
+
+        return buildErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage(),
+                request.getRequestURI(),
+                Map.of()
+        );
+    }
+
+    // IMAGE STORAGE ERRORS 500
+    @ExceptionHandler(ImageStorageException.class)
+    public ResponseEntity<ApiErrorResponse> handleImageStorage(
+            ImageStorageException ex,
+            HttpServletRequest request) {
+
+        logger.error("Image storage operation failed", ex);
+
+        return buildErrorResponse(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "An error occurred while processing the image",
+                request.getRequestURI(),
+                Map.of()
+        );
+    }
+
+    // MALFORMED JSON / INVALID REQUEST BODY 400
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiErrorResponse> handleUnreadableMessage(
             HttpMessageNotReadableException ex,
@@ -62,7 +93,7 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // DATABASE CONSTRAINT VIOLATIONS
+    // DATABASE CONSTRAINT VIOLATIONS 409
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiErrorResponse> handleDataIntegrityViolation(
             DataIntegrityViolationException ex,
@@ -78,7 +109,21 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // UNEXPECTED ERRORS
+    // MULTIPART UPLOAD SIZE ERRORS 413
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiErrorResponse> handleMaxUploadSizeExceeded(
+            MaxUploadSizeExceededException ex,
+            HttpServletRequest request) {
+
+        return buildErrorResponse(
+                HttpStatus.CONTENT_TOO_LARGE,
+                "Uploaded file exceeds the maximum allowed size",
+                request.getRequestURI(),
+                Map.of()
+        );
+    }
+
+    // UNEXPECTED ERRORS 500
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleUnexpectedException(
             Exception ex,
@@ -113,7 +158,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status).body(errorResponse);
     }
 
-    // RESOURCE NOT FOUND
+    // RESOURCE NOT FOUND 404
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleResourceNotFound(
             ResourceNotFoundException ex,
@@ -127,7 +172,7 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // METHOD NOT ALLOWED
+    // METHOD NOT ALLOWED 405
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ApiErrorResponse> handleMethodNotAllowed(
             HttpRequestMethodNotSupportedException ex,

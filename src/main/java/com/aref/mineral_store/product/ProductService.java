@@ -5,10 +5,7 @@ import com.aref.mineral_store.product.image.ProductImage;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
 import com.aref.mineral_store.product.dto.*;
 import com.aref.mineral_store.common.exception.ResourceNotFoundException;
@@ -19,9 +16,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-
-import java.io.IOException;
-import java.util.ArrayList;
 
 @Service
 public class ProductService {
@@ -174,16 +168,8 @@ public class ProductService {
                         public void afterCommit() {
 
                             for (String storageKey : storageKeys) {
-                                try {
-                                    storageService.delete(storageKey);
+                                storageService.delete(storageKey);
 
-                                } catch (IOException exception) {
-                                    log.error(
-                                            "Could not delete image file with storage key: {}",
-                                            storageKey,
-                                            exception
-                                    );
-                                }
                             }
                         }
                     }

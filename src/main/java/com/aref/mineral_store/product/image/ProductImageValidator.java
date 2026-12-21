@@ -1,6 +1,7 @@
 
 package com.aref.mineral_store.product.image;
 
+import com.aref.mineral_store.common.exception.ImageValidationException;
 import org.apache.tika.Tika;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
@@ -37,45 +38,54 @@ public class ProductImageValidator {
 
     private final Tika tika = new Tika();
 
-    public String validate(MultipartFile file) throws IOException {
+    public String validate(MultipartFile file) {
 
-        // 1. Check whether a file was uploaded.
-        if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException("Image file must not be empty.");
-        }
+        try {
+            // 1. Check whether a file was uploaded.
+            if (file == null || file.isEmpty()) {
+                throw new ImageValidationException(
+                        "Image file must not be empty."
+                );
+            }
 
-        // 2. Check the maximum file size.
-        if (file.getSize() > MAX_FILE_SIZE) {
-            throw new IllegalArgumentException(
-                    "Image size must not exceed 15 MB."
+            // 2. Check maximum file size.
+            if (file.getSize() > MAX_FILE_SIZE) {
+                throw new ImageValidationException(
+                        "Image size must not exceed 15 MB."
+                );
+            }
+
+            byte[] imageBytes = file.getBytes();
+
+            if (imageBytes.length > MAX_FILE_SIZE) {
+                throw new ImageValidationException(
+                        "Image size must not exceed 15 MB."
+                );
+            }
+
+            // 3. Detect actual content type.
+            String detectedContentType = tika.detect(imageBytes);
+
+            if (!ALLOWED_CONTENT_TYPES.contains(detectedContentType)) {
+                throw new ImageValidationException(
+                        "Only JPEG and PNG images are allowed."
+                );
+            }
+
+            // 4. Check filename extension.
+            validateExtension(file.getOriginalFilename(), detectedContentType);
+
+            // 5. Decode and inspect the image.
+            validateImageDecoding(imageBytes);
+
+            return detectedContentType;
+
+        } catch (IOException exception) {
+            throw new ImageValidationException(
+                    "Could not read or decode the uploaded image.",
+                    exception
             );
         }
-
-        byte[] imageBytes = file.getBytes();
-
-        // Check the actual byte array size as well.
-        if (imageBytes.length > MAX_FILE_SIZE) {
-            throw new IllegalArgumentException(
-                    "Image size must not exceed 15 MB."
-            );
-        }
-
-        // 3. Detect the actual content type using Apache Tika.
-        String detectedContentType = tika.detect(imageBytes);
-
-        if (!ALLOWED_CONTENT_TYPES.contains(detectedContentType)) {
-            throw new IllegalArgumentException(
-                    "Only JPEG and PNG images are allowed."
-            );
-        }
-
-        // 4. Check that the filename extension agrees with the content.
-        validateExtension(file.getOriginalFilename(), detectedContentType);
-
-        // 5. Decode the image using ImageIO.
-        validateImageDecoding(imageBytes);
-
-        return detectedContentType;
     }
 
     private void validateExtension(
@@ -83,8 +93,8 @@ public class ProductImageValidator {
             String detectedContentType
     ) {
 
-        if (originalFilename == null) {
-            throw new IllegalArgumentException(
+        if (originalFilename == null || originalFilename.isBlank()) {
+            throw new ImageValidationException(
                     "Original filename is required."
             );
         }
@@ -92,7 +102,7 @@ public class ProductImageValidator {
         int lastDot = originalFilename.lastIndexOf('.');
 
         if (lastDot < 0 || lastDot == originalFilename.length() - 1) {
-            throw new IllegalArgumentException(
+            throw new ImageValidationException(
                     "Image must have a valid file extension."
             );
         }
@@ -102,7 +112,7 @@ public class ProductImageValidator {
                 .toLowerCase(Locale.ROOT);
 
         if (!ALLOWED_EXTENSIONS.contains(extension)) {
-            throw new IllegalArgumentException(
+            throw new ImageValidationException(
                     "Only JPG, JPEG and PNG extensions are allowed."
             );
         }
@@ -115,7 +125,7 @@ public class ProductImageValidator {
                                 && extension.equals("png"));
 
         if (!extensionMatchesContent) {
-            throw new IllegalArgumentException(
+            throw new ImageValidationException(
                     "File extension does not match the actual image format."
             );
         }
@@ -129,7 +139,7 @@ public class ProductImageValidator {
                      )) {
 
             if (imageInputStream == null) {
-                throw new IllegalArgumentException(
+                throw new ImageValidationException(
                         "Could not read the uploaded image."
                 );
             }
@@ -138,7 +148,7 @@ public class ProductImageValidator {
                     ImageIO.getImageReaders(imageInputStream);
 
             if (!readers.hasNext()) {
-                throw new IllegalArgumentException(
+                throw new ImageValidationException(
                         "Uploaded file is not a supported, readable image."
                 );
             }
@@ -157,7 +167,7 @@ public class ProductImageValidator {
                         || height > MAX_DIMENSION
                         || (long) width * height > MAX_PIXEL_COUNT) {
 
-                    throw new IllegalArgumentException(
+                    throw new ImageValidationException(
                             "Image dimensions are too large."
                     );
                 }
@@ -166,7 +176,7 @@ public class ProductImageValidator {
                 BufferedImage decodedImage = reader.read(0);
 
                 if (decodedImage == null) {
-                    throw new IllegalArgumentException(
+                    throw new ImageValidationException(
                             "Uploaded file could not be decoded as an image."
                     );
                 }

@@ -1,6 +1,7 @@
 
 package com.aref.mineral_store.product.image;
 
+import com.aref.mineral_store.common.exception.ImageStorageException;
 import com.aref.mineral_store.product.Product;
 import com.aref.mineral_store.product.ProductRepository;
 import com.aref.mineral_store.product.image.dto.ProductImageContent;
@@ -92,7 +93,7 @@ public class ProductImageService {
             // Clean up the physical file if database persistence fails.
             try {
                 storageService.delete(storageKey);
-            } catch (IOException cleanupException) {
+            } catch (ImageStorageException cleanupException) {
                 exception.addSuppressed(cleanupException);
             }
 
@@ -258,11 +259,10 @@ public class ProductImageService {
                     public void afterCommit() {
                         try {
                             storageService.delete(storageKey);
-                        } catch (IOException exception) {
-                            // Database deletion succeeded, but file cleanup failed.
-                            // Log this so the orphaned file can be investigated.
+
+                        } catch (ImageStorageException exception) {
                             log.error(
-                                    "Could not delete image file with storage key: {}",
+                                    "Could not delete image file after database transaction committed. Storage key: {}",
                                     storageKey,
                                     exception
                             );
