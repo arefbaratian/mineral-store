@@ -9,6 +9,7 @@ import java.util.List;
 
 import com.aref.mineral_store.product.dto.*;
 import com.aref.mineral_store.common.exception.ResourceNotFoundException;
+import com.aref.mineral_store.common.exception.ImageStorageException;
 
 import com.aref.mineral_store.product.image.ProductImageStorageService;
 
@@ -168,8 +169,18 @@ public class ProductService {
                         public void afterCommit() {
 
                             for (String storageKey : storageKeys) {
-                                storageService.delete(storageKey);
 
+                                try {
+                                    storageService.delete(storageKey);
+
+                                } catch (ImageStorageException exception) {
+
+                                    log.error(
+                                            "Could not delete image file after product deletion. Storage key: {}",
+                                            storageKey,
+                                            exception
+                                    );
+                                }
                             }
                         }
                     }

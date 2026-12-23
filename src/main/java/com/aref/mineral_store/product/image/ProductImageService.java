@@ -60,50 +60,62 @@ public class ProductImageService {
             storageKey = storageService.store(inputStream);
         }
 
-        try {
-            // 4. Create the image metadata entity.
-            ProductImage image = new ProductImage();
+        // 4. Register cleanup if the database transaction rolls back.
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
 
-            image.setStorageKey(storageKey);
-            image.setOriginalFilename(file.getOriginalFilename());
-            image.setContentType(contentType);
+                    @Override
+                    public void afterCompletion(int status) {
 
-            // 5. Assign the next display order.
-            int nextDisplayOrder = product.getImages().stream()
-                    .mapToInt(ProductImage::getDisplayOrder)
-                    .max()
-                    .orElse(-1) + 1;
+                        if (status == STATUS_ROLLED_BACK) {
 
-            image.setDisplayOrder(nextDisplayOrder);
+                            try {
+                                storageService.delete(storageKey);
 
-            // 6. The first image becomes the primary image.
-            image.setPrimary(product.getImages().isEmpty());
+                            } catch (ImageStorageException exception) {
+                                log.error(
+                                        "Could not delete image file after database transaction rolled back. Storage key: {}",
+                                        storageKey,
+                                        exception
+                                );
+                            }
+                        }
+                    }
+                }
+        );
 
-            // 7. Add the image to the product.
-            product.addImage(image);
+        // 5. Create the image metadata entity.
+        ProductImage image = new ProductImage();
 
-            // CascadeType.ALL persists the image with the product.
-            productRepository.save(product);
+        image.setStorageKey(storageKey);
+        image.setOriginalFilename(file.getOriginalFilename());
+        image.setContentType(contentType);
 
-            return new ProductImageResponse(
-                    image.getId(),
-                    image.getOriginalFilename(),
-                    image.getContentType(),
-                    image.getDisplayOrder(),
-                    image.isPrimary()
-            );
+        // 6. Assign the next display order.
+        int nextDisplayOrder = product.getImages().stream()
+                .mapToInt(ProductImage::getDisplayOrder)
+                .max()
+                .orElse(-1) + 1;
 
-        } catch (RuntimeException | Error exception) {
+        image.setDisplayOrder(nextDisplayOrder);
 
-            // Clean up the physical file if database persistence fails.
-            try {
-                storageService.delete(storageKey);
-            } catch (ImageStorageException cleanupException) {
-                exception.addSuppressed(cleanupException);
-            }
+        // 7. The first image becomes the primary image.
+        image.setPrimary(product.getImages().isEmpty());
 
-            throw exception;
-        }
+        // 8. Add the image to the product.
+        product.addImage(image);
+
+        // CascadeType.ALL persists the image with the product.
+        productRepository.save(product);
+
+        // 9. Return the updated metadata.
+        return new ProductImageResponse(
+                image.getId(),
+                image.getOriginalFilename(),
+                image.getContentType(),
+                image.getDisplayOrder(),
+                image.isPrimary()
+        );
     }
 
     @Transactional(readOnly = true)
