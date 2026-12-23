@@ -1,5 +1,7 @@
 package com.aref.mineral_store.common.exception;
 
+import com.aref.mineral_store.common.exception.BusinessRuleViolationException;
+
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.slf4j.Logger;
@@ -181,6 +183,20 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(
                 HttpStatus.METHOD_NOT_ALLOWED,
                 "The requested HTTP method is not supported for this endpoint",
+                request.getRequestURI(),
+                Map.of()
+        );
+    }
+
+    // BUSINESS RULE VIOLATIONS 409
+    @ExceptionHandler(BusinessRuleViolationException.class)
+    public ResponseEntity<ApiErrorResponse> handleBusinessRuleViolation(
+            BusinessRuleViolationException ex,
+            HttpServletRequest request
+    ) {
+        return buildErrorResponse(
+                HttpStatus.CONFLICT,
+                ex.getMessage(),
                 request.getRequestURI(),
                 Map.of()
         );

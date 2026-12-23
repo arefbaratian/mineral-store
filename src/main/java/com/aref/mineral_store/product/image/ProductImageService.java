@@ -1,6 +1,7 @@
 
 package com.aref.mineral_store.product.image;
 
+import com.aref.mineral_store.common.exception.BusinessRuleViolationException;
 import com.aref.mineral_store.common.exception.ImageStorageException;
 import com.aref.mineral_store.product.Product;
 import com.aref.mineral_store.product.ProductRepository;
@@ -197,7 +198,7 @@ public class ProductImageService {
 
                 // Prevent the product from having images but no primary image.
                 if (image.isPrimary()) {
-                    throw new IllegalArgumentException(
+                    throw new BusinessRuleViolationException(
                             "A product with images must have a primary image. "
                                     + "Select another primary image instead."
                     );
