@@ -28,7 +28,7 @@ public class ProductImageController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ProductImage uploadImage(
+    public ProductImageResponse uploadImage(
             @PathVariable Long productId,
             @RequestParam("file") MultipartFile file
     ) throws IOException {

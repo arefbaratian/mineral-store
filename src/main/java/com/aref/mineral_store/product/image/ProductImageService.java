@@ -7,6 +7,7 @@ import com.aref.mineral_store.product.ProductRepository;
 import com.aref.mineral_store.product.image.dto.ProductImageContent;
 import com.aref.mineral_store.product.image.dto.ProductImageResponse;
 import com.aref.mineral_store.product.image.dto.ProductImageUpdateRequest;
+import com.aref.mineral_store.common.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -23,7 +24,6 @@ import org.slf4j.LoggerFactory;
 public class ProductImageService {
 
     private final ProductRepository productRepository;
-    private final ProductImageRepository productImageRepository;
     private final ProductImageStorageService storageService;
     private final ProductImageValidator imageValidator;
 
@@ -31,23 +31,21 @@ public class ProductImageService {
 
     public ProductImageService(
             ProductRepository productRepository,
-            ProductImageRepository productImageRepository,
             ProductImageStorageService storageService,
             ProductImageValidator imageValidator
     ) {
         this.productRepository = productRepository;
-        this.productImageRepository = productImageRepository;
         this.storageService = storageService;
         this.imageValidator = imageValidator;
     }
 
     @Transactional
-    public ProductImage uploadImage(Long productId, MultipartFile file)
+    public ProductImageResponse uploadImage(Long productId, MultipartFile file)
             throws IOException {
 
         // 1. Find the product.
         Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Product not found with ID: " + productId
                 ));
 
@@ -86,7 +84,13 @@ public class ProductImageService {
             // CascadeType.ALL persists the image with the product.
             productRepository.save(product);
 
-            return image;
+            return new ProductImageResponse(
+                    image.getId(),
+                    image.getOriginalFilename(),
+                    image.getContentType(),
+                    image.getDisplayOrder(),
+                    image.isPrimary()
+            );
 
         } catch (RuntimeException | Error exception) {
 
@@ -106,7 +110,7 @@ public class ProductImageService {
 
         // 1. Find the product.
         Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Product not found with ID: " + productId
                 ));
 
@@ -114,7 +118,7 @@ public class ProductImageService {
         ProductImage image = product.getImages().stream()
                 .filter(productImage -> productImage.getId().equals(imageId))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Image not found with ID: " + imageId
                                 + " for product ID: " + productId
                 ));
@@ -133,7 +137,7 @@ public class ProductImageService {
     public List<ProductImageResponse> getProductImages(Long productId) {
 
         Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Product not found with ID: " + productId
                 ));
 
@@ -157,7 +161,7 @@ public class ProductImageService {
     ) {
         // 1. Find the product.
         Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Product not found with ID: " + productId
                 ));
 
@@ -165,7 +169,7 @@ public class ProductImageService {
         ProductImage image = product.getImages().stream()
                 .filter(productImage -> productImage.getId().equals(imageId))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Image not found with ID: " + imageId
                                 + " for product ID: " + productId
                 ));
@@ -216,7 +220,7 @@ public class ProductImageService {
 
         // 1. Find the product.
         Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Product not found with ID: " + productId
                 ));
 
@@ -224,7 +228,7 @@ public class ProductImageService {
         ProductImage image = product.getImages().stream()
                 .filter(productImage -> productImage.getId().equals(imageId))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Image not found with ID: " + imageId
                                 + " for product ID: " + productId
                 ));
