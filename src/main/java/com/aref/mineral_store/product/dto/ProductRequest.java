@@ -28,6 +28,12 @@ public record ProductRequest(
 
         String description,
 
-        Boolean active
+        Boolean active,
+
+        String code,
+
+        BigDecimal weightGrams,
+
+        String dimensions
 
 ) {}

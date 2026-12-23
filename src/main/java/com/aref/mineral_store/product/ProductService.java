@@ -1,6 +1,7 @@
 
 package com.aref.mineral_store.product;
 
+import com.aref.mineral_store.common.exception.DuplicateProductCodeException;
 import com.aref.mineral_store.product.image.ProductImage;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,13 +48,18 @@ public class ProductService {
     @Transactional
     public ProductResponse createProduct(ProductRequest request) {
 
+        ensureCodeIsAvailableForCreate(request.code());
+
         Product product = new Product(
                 null,
                 request.name(),
                 request.price(),
                 request.category(),
                 request.description(),
-                request.active() == null || request.active()
+                request.active() == null || request.active(),
+                request.code(),
+                request.weightGrams(),
+                request.dimensions()
         );
 
         Product savedProduct = productRepository.save(product);
@@ -69,7 +75,10 @@ public class ProductService {
                 product.getPrice(),
                 product.getCategory(),
                 product.getDescription(),
-                product.isActive()
+                product.isActive(),
+                product.getCode(),
+                product.getWeightGrams(),
+                product.getDimensions()
         );
     }
 
@@ -99,11 +108,17 @@ public class ProductService {
 
         Product existingProduct = findProductOrThrow(id);
 
+        ensureCodeIsAvailableForUpdate(request.code(), id);
+
         existingProduct.setName(request.name());
         existingProduct.setPrice(request.price());
         existingProduct.setCategory(request.category());
         existingProduct.setDescription(request.description());
         existingProduct.setActive(request.active());
+
+        existingProduct.setCode(request.code());
+        existingProduct.setWeightGrams(request.weightGrams());
+        existingProduct.setDimensions(request.dimensions());
 
         Product savedProduct = productRepository.save(existingProduct);
 
@@ -117,6 +132,8 @@ public class ProductService {
             ProductPatchRequest request) {
 
         Product existingProduct = findProductOrThrow(id);
+
+        ensureCodeIsAvailableForUpdate(request.code(), id);
 
         if (request.name() != null) {
             existingProduct.setName(request.name());
@@ -136,6 +153,18 @@ public class ProductService {
 
         if (request.active() != null) {
             existingProduct.setActive(request.active());
+        }
+
+        if (request.code() != null) {
+            existingProduct.setCode(request.code());
+        }
+
+        if (request.weightGrams() != null) {
+            existingProduct.setWeightGrams(request.weightGrams());
+        }
+
+        if (request.dimensions() != null) {
+            existingProduct.setDimensions(request.dimensions());
         }
 
         Product savedProduct = productRepository.save(existingProduct);
@@ -184,6 +213,25 @@ public class ProductService {
                             }
                         }
                     }
+            );
+        }
+    }
+
+    // Checks whether the given code is already assigned to any existing product.
+    private void ensureCodeIsAvailableForCreate(String code) {
+        if (code != null && productRepository.existsByCode(code)) {
+            throw new DuplicateProductCodeException(
+                    "A product with this code already exists"
+            );
+        }
+    }
+
+    // Checks whether the given code is assigned to another product,
+    // excluding the product currently being updated.
+    private void ensureCodeIsAvailableForUpdate(String code, Long productId) {
+        if (code != null && productRepository.existsByCodeAndIdNot(code, productId)) {
+            throw new DuplicateProductCodeException(
+                    "A product with this code already exists"
             );
         }
     }

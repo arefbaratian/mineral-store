@@ -45,6 +45,15 @@ public class Product {
     @Column(nullable = false)
     private boolean active = true;
 
+    @Column(name = "code", unique = true)
+    private String code;
+
+    @Column(name = "weight_grams", precision = 12, scale = 3)
+    private BigDecimal weightGrams;
+
+    @Column(name = "dimensions")
+    private String dimensions;
+
     @OneToMany(
             cascade = CascadeType.ALL,
             orphanRemoval = true
@@ -65,7 +74,10 @@ public class Product {
             BigDecimal price,
             ProductCategory category,
             String description,
-            boolean active
+            boolean active,
+            String code,
+            BigDecimal weightGrams,
+            String dimensions
     ) {
         this.id = id;
         this.name = name;
@@ -73,6 +85,9 @@ public class Product {
         this.category = category;
         this.description = description;
         this.active = active;
+        this.code = code;
+        this.weightGrams = weightGrams;
+        this.dimensions = dimensions;
     }
 
     // Getters and setters
@@ -134,6 +149,30 @@ public class Product {
     public void setActive(boolean active) {
 
         this.active = active;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
+    }
+
+    public BigDecimal getWeightGrams() {
+        return weightGrams;
+    }
+
+    public void setWeightGrams(BigDecimal weightGrams) {
+        this.weightGrams = weightGrams;
+    }
+
+    public String getDimensions() {
+        return dimensions;
+    }
+
+    public void setDimensions(String dimensions) {
+        this.dimensions = dimensions;
     }
 
     public List<ProductImage> getImages() {

@@ -13,6 +13,9 @@ public record ProductResponse(
         BigDecimal price,
         ProductCategory category,
         String description,
-        boolean active
+        boolean active,
+        String code,
+        BigDecimal weightGrams,
+        String dimensions
 
 ) {}

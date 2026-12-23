@@ -111,6 +111,20 @@ public class GlobalExceptionHandler {
         );
     }
 
+    // DUPLICATE PRODUCT CODE 409
+    @ExceptionHandler(DuplicateProductCodeException.class)
+    public ResponseEntity<ApiErrorResponse> handleDuplicateProductCode(
+            DuplicateProductCodeException ex,
+            HttpServletRequest request) {
+
+        return buildErrorResponse(
+                HttpStatus.CONFLICT,
+                ex.getMessage(),
+                request.getRequestURI(),
+                Map.of()
+        );
+    }
+
     // MULTIPART UPLOAD SIZE ERRORS 413
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ApiErrorResponse> handleMaxUploadSizeExceeded(

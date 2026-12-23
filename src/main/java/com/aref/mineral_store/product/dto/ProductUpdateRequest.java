@@ -29,6 +29,12 @@ public record ProductUpdateRequest(
         String description,
 
         @NotNull(message = "Product active status is required")
-        Boolean active
+        Boolean active,
+
+        String code,
+
+        BigDecimal weightGrams,
+
+        String dimensions
 
 ) {}
