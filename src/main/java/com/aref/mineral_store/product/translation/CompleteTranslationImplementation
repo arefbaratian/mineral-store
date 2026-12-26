@@ -1,0 +1,8 @@
+We can implement these later without changing the fundamental architecture:
+- ProductTranslationController
+- ProductTranslationService
+- Translation creation, updating and deletion endpoints.
+- More advanced translation validation.
+- Batch loading and N+1 query optimization.
+- Translation administration through the frontend.
+- More sophisticated language negotiation.

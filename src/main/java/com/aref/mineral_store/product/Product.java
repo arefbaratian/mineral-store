@@ -1,6 +1,7 @@
 package com.aref.mineral_store.product;
 
 import com.aref.mineral_store.product.image.ProductImage;
+import com.aref.mineral_store.product.translation.ProductTranslation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,6 +62,13 @@ public class Product {
     @JoinColumn(name = "product_id", nullable = false)
     @OrderBy("displayOrder ASC")
     private List<ProductImage> images = new ArrayList<>();
+
+    @OneToMany(
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    @JoinColumn(name = "product_id", nullable = false)
+    private List<ProductTranslation> translations = new ArrayList<>();
 
 
     // No-argument constructor
@@ -185,5 +193,17 @@ public class Product {
 
     public void removeImage(ProductImage image) {
         images.remove(image);
+    }
+
+    public List<ProductTranslation> getTranslations() {
+        return translations;
+    }
+
+    public void addTranslation(ProductTranslation translation) {
+        translations.add(translation);
+    }
+
+    public void removeTranslation(ProductTranslation translation) {
+        translations.remove(translation);
     }
 }

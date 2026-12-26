@@ -1,6 +1,5 @@
 package com.aref.mineral_store.common.exception;
 
-import com.aref.mineral_store.common.exception.BusinessRuleViolationException;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -210,6 +209,20 @@ public class GlobalExceptionHandler {
     ) {
         return buildErrorResponse(
                 HttpStatus.CONFLICT,
+                ex.getMessage(),
+                request.getRequestURI(),
+                Map.of()
+        );
+    }
+
+    // UNSUPPORTED LANGUAGE 400
+    @ExceptionHandler(UnsupportedLanguageException.class)
+    public ResponseEntity<ApiErrorResponse> handleUnsupportedLanguage(
+            UnsupportedLanguageException ex,
+            HttpServletRequest request) {
+
+        return buildErrorResponse(
+                HttpStatus.BAD_REQUEST,
                 ex.getMessage(),
                 request.getRequestURI(),
                 Map.of()

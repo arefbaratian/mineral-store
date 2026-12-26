@@ -16,6 +16,7 @@ public record ProductResponse(
         boolean active,
         String code,
         BigDecimal weightGrams,
-        String dimensions
+        String dimensions,
+        String languageCode
 
 ) {}

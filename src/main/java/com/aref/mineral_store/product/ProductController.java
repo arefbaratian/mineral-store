@@ -1,16 +1,17 @@
-
 package com.aref.mineral_store.product;
+
+import com.aref.mineral_store.product.dto.ProductPatchRequest;
+import com.aref.mineral_store.product.dto.ProductRequest;
+import com.aref.mineral_store.product.dto.ProductResponse;
+import com.aref.mineral_store.product.dto.ProductUpdateRequest;
 
 import jakarta.validation.Valid;
 
-import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
-
-import com.aref.mineral_store.product.dto.*;
 
 @RestController
 @RequestMapping("/api/products")
@@ -36,17 +37,20 @@ public class ProductController {
 
     // READ ALL
     @GetMapping
-    public List<ProductResponse> getAllProducts() {
-        return productService.getAllProducts();
+    public List<ProductResponse> getAllProducts(
+            @RequestParam(defaultValue = "fa") String lang) {
+
+        return productService.getAllProducts(lang);
     }
 
     // READ BY ID
     @GetMapping("/{id}")
     public ResponseEntity<ProductResponse> getProductById(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "fa") String lang) {
 
         return ResponseEntity.ok(
-                productService.getProductById(id)
+                productService.getProductById(id, lang)
         );
     }
 
@@ -74,7 +78,8 @@ public class ProductController {
 
     // DELETE
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteProduct(
+            @PathVariable Long id) {
 
         productService.deleteProduct(id);
 

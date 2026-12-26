@@ -1,6 +1,10 @@
 
 package com.aref.mineral_store.product;
 
+import com.aref.mineral_store.product.translation.ProductLanguage;
+import com.aref.mineral_store.product.translation.ProductTranslation;
+import com.aref.mineral_store.product.translation.ProductTranslationRepository;
+
 import com.aref.mineral_store.common.exception.DuplicateProductCodeException;
 import com.aref.mineral_store.product.image.ProductImage;
 import org.springframework.stereotype.Service;
@@ -24,6 +28,7 @@ public class ProductService {
 
     private final ProductRepository productRepository;
     private final ProductImageStorageService storageService;
+    private final ProductTranslationRepository translationRepository;
 
     private static final Logger log = LoggerFactory.getLogger(ProductService.class);
 
@@ -38,10 +43,12 @@ public class ProductService {
 
     public ProductService(
             ProductRepository productRepository,
-            ProductImageStorageService storageService
+            ProductImageStorageService storageService,
+            ProductTranslationRepository translationRepository
     ) {
         this.productRepository = productRepository;
         this.storageService = storageService;
+        this.translationRepository = translationRepository;
     }
 
     // CREATE
@@ -67,37 +74,81 @@ public class ProductService {
         return toProductResponse(savedProduct);
     }
 
-    private ProductResponse toProductResponse(Product product) {
+    private ProductResponse toProductResponse(
+            Product product,
+            String requestedLanguage
+    ) {
+
+        String actualLanguage = requestedLanguage;
+        String name = product.getName();
+        String description = product.getDescription();
+
+        if (!ProductLanguage.DEFAULT_LANGUAGE.equals(requestedLanguage)) {
+
+            ProductTranslation translation = translationRepository
+                    .findByProductIdAndLanguageCode(
+                            product.getId(),
+                            requestedLanguage
+                    )
+                    .orElse(null);
+
+            if (translation != null) {
+                name = translation.getName();
+                description = translation.getDescription();
+            } else {
+                actualLanguage = ProductLanguage.DEFAULT_LANGUAGE;
+            }
+        }
 
         return new ProductResponse(
                 product.getId(),
-                product.getName(),
+                name,
                 product.getPrice(),
                 product.getCategory(),
-                product.getDescription(),
+                description,
                 product.isActive(),
                 product.getCode(),
                 product.getWeightGrams(),
-                product.getDimensions()
+                product.getDimensions(),
+                actualLanguage
+        );
+    }
+
+    private ProductResponse toProductResponse(Product product) {
+        return toProductResponse(
+                product,
+                ProductLanguage.DEFAULT_LANGUAGE
         );
     }
 
     // READ ALL
     @Transactional(readOnly = true)
-    public List<ProductResponse> getAllProducts() {
+    public List<ProductResponse> getAllProducts(String languageCode) {
+
+        String normalizedLanguage = ProductLanguage.normalize(languageCode);
+
         return productRepository.findAll()
                 .stream()
-                .map(this::toProductResponse)
+                .map(product ->
+                        toProductResponse(product, normalizedLanguage)
+                )
                 .toList();
     }
 
+
+
     // READ BY ID
     @Transactional(readOnly = true)
-    public ProductResponse getProductById(Long id) {
+    public ProductResponse getProductById(
+            Long id,
+            String languageCode
+    ) {
+
+        String normalizedLanguage = ProductLanguage.normalize(languageCode);
 
         Product product = findProductOrThrow(id);
 
-        return toProductResponse(product);
+        return toProductResponse(product, normalizedLanguage);
     }
 
     // UPDATE
