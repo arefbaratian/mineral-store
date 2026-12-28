@@ -28,6 +28,11 @@
 	</scm>
 	<properties>
 		<java.version>25</java.version>
+		<tomcat.version>11.0.30</tomcat.version>
+		<spring-framework.version>7.1.1</spring-framework.version>
+		<hibernate.version>7.4.17.Final</hibernate.version>
+		<commons-codec.version>1.23.0</commons-codec.version>
+		<commons-lang3.version>3.22.0</commons-lang3.version>
 	</properties>
 
 	<dependencyManagement>
@@ -68,6 +73,7 @@
 		<dependency>
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>
+			<version>42.7.15</version>
 			<scope>runtime</scope>
 		</dependency>
 		<dependency>
@@ -108,6 +114,26 @@
 		<dependency>
 			<groupId>org.testcontainers</groupId>
 			<artifactId>testcontainers-junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.skyscreamer</groupId>
+			<artifactId>jsonassert</artifactId>
+			<version>1.5.3</version>
+			<scope>test</scope>
+			<exclusions>
+				<exclusion>
+					<groupId>com.vaadin.external.google</groupId>
+					<artifactId>android-json</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+
+		<!-- Maintained org.json implementation -->
+		<dependency>
+			<groupId>org.json</groupId>
+			<artifactId>json</artifactId>
+			<version>20261213</version>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
