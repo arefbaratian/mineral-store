@@ -101,6 +101,12 @@ public class ProductImageValidator {
 
         int lastDot = originalFilename.lastIndexOf('.');
 
+        if (lastDot == 0) {
+            throw new ImageValidationException(
+                    "Original filename must not consist only of an extension."
+            );
+        }
+
         if (lastDot < 0 || lastDot == originalFilename.length() - 1) {
             throw new ImageValidationException(
                     "Image must have a valid file extension."

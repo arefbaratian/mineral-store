@@ -106,7 +106,7 @@ public class ProductImageService {
         product.addImage(image);
 
         // CascadeType.ALL persists the image with the product.
-        productRepository.save(product);
+        productRepository.saveAndFlush(product);
 
         // 9. Return the updated metadata.
         return new ProductImageResponse(
