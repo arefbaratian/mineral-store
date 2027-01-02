@@ -228,4 +228,18 @@ public class GlobalExceptionHandler {
                 Map.of()
         );
     }
+
+    // DUPLICATE USER 409
+    @ExceptionHandler(UserAlreadyExistsException.class)
+    public ResponseEntity<ApiErrorResponse> handleUserAlreadyExists(
+            UserAlreadyExistsException ex,
+            HttpServletRequest request
+    ) {
+        return buildErrorResponse(
+                HttpStatus.CONFLICT,
+                ex.getMessage(),
+                request.getRequestURI(),
+                Map.of()
+        );
+    }
 }
